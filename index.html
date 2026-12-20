@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>洛神赋图 · 走进画卷（沉浸版）</title>
+<!-- 首屏真高清切片预加载：打开页面即并行下载，预览页与故事页共用同一批缓存 -->
+<link rel="preload" as="image" href="tiles/tile_13.jpg">
+<link rel="preload" as="image" href="tiles/tile_12.jpg">
+<link rel="preload" as="image" href="scroll_mid.jpg">
 <style>
 @property --x { syntax:"<percentage>"; inherits:true; initial-value:50%; }
 @property --y { syntax:"<percentage>"; inherits:true; initial-value:52%; }
@@ -104,6 +108,11 @@ canvas#flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .ov-stage::after{right:0;background:linear-gradient(270deg,rgba(11,8,6,.55),transparent)}
 .ov-strip{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none;display:block;
   filter:saturate(.97);will-change:transform;-webkit-user-drag:none;user-select:none}
+/* 预览页高清切片层：与 ov-strip 同位置同尺寸，跟随同一 transform；14 块与故事页共用缓存 */
+.ov-hi{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none;aspect-ratio:26000/1216;
+  pointer-events:none;filter:saturate(.97);will-change:transform}
+.ov-hi .hi-tile{position:absolute;top:0;height:100%;max-width:none;display:block;opacity:0;transition:opacity .35s}
+.ov-hi .hi-tile.loaded{opacity:1}
 .ov-cap{margin-top:1.1rem;color:var(--silk2);font-size:.92rem;letter-spacing:.18em}
 .ov-tap{margin-top:.5rem;color:var(--gold);font-size:1.05rem;letter-spacing:.3em;animation:pulse 2.2s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
@@ -124,6 +133,13 @@ canvas#flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .scroll-img{position:absolute;left:0;top:-1.5%;height:103%;width:auto;max-width:none;display:block;
   transform:translate(calc(var(--px)*-1),calc(var(--py)*-1));
   filter:var(--imgfilter,none);transition:filter .8s;will-change:transform,filter;-webkit-user-drag:none;user-select:none}
+/* 高清切片层：与 scroll-img 同位置同尺寸同视差，逐块从右到左覆盖低清底图 */
+.hi-layer{position:absolute;left:0;top:-1.5%;height:103%;width:auto;max-width:none;display:block;
+  aspect-ratio:26000/1216;
+  transform:translate(calc(var(--px)*-1),calc(var(--py)*-1));
+  filter:var(--imgfilter,none);transition:filter .8s;pointer-events:none;will-change:transform,filter}
+.hi-tile{position:absolute;top:0;height:100%;max-width:none;display:block;opacity:0;transition:opacity .5s}
+.hi-tile.loaded{opacity:1}
 .tint{position:absolute;inset:0;pointer-events:none;background:var(--tint,transparent);mix-blend-mode:multiply;
   transition:background .8s,opacity .8s;opacity:var(--tintop,0)}
 .clouds{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -313,7 +329,7 @@ body[data-mode="dusk"] .cloud{opacity:.32}
 
   <!-- 长卷预览 -->
   <section id="overview">
-    <div class="ov-stage" id="ovStage"><img class="ov-strip" id="ovStrip" src="scroll_lq.jpg" data-hi="scroll_long.jpg" alt="洛神赋图长卷预览" draggable="false"></div>
+    <div class="ov-stage" id="ovStage"><img class="ov-strip" id="ovStrip" src="scroll_mid.jpg" alt="洛神赋图长卷预览" draggable="false"><div class="ov-hi" id="ovHi"></div></div>
     <div class="ov-cap">按住画卷左右拖动，可预览全卷</div>
     <div class="ov-tap">点击画卷，从卷首入卷</div>
   </section>
@@ -324,7 +340,8 @@ body[data-mode="dusk"] .cloud{opacity:.32}
       <div class="reel" id="reel">
         <div class="track" id="track">
           <div class="zoomwrap" id="zoomWrap">
-            <img class="scroll-img" id="scrollImg" src="scroll_lq.jpg" data-hi="scroll_long.jpg" alt="洛神赋图长卷">
+            <img class="scroll-img" id="scrollImg" src="scroll_mid.jpg" alt="洛神赋图长卷">
+            <div class="hi-layer" id="hiLayer"></div>
           </div>
         </div>
       </div>
@@ -365,7 +382,7 @@ body[data-mode="dusk"] .cloud{opacity:.32}
 /* 八幕按整卷从右向左的故事顺序排开（c 为画面中心在整卷中的百分比，spots/spot 为画面上的百分比坐标） */
 const scenes=[
   {no:'壹',title:'洛川驻马',c:85,spot:[85.9,52],
-   spots:[[84.8,18,'乾隆御题诗','坡地上方五行小楷，末署“丙子初冬御笔”，夸丁观鹏这支摹本传神。'],[87.0,38,'马夫','马夫弯腰照看，马滚得四脚朝天，他也没有去拉。'],[85.5,54,'坡上青绿','坡石用石绿层层罩染，和马身的明暗渲染放在一起，是清宫摹本的新画法。']],
+   spots:[[84.8,18,'乾隆御题诗','坡地上方五行小楷，末署“丙子初冬御笔”，夸丁观鹏这支摹本传神。'],[87.0,38,'马夫','马夫弯腰照看，马滚得四脚朝天。'],[85.5,54,'坡上青绿','坡石用石绿层层罩染，和马身的明暗渲染放在一起，是清宫摹本的新画法。']],
    text:'卷子从右首打开，先是一道缓坡。马卸了鞍，一匹低头立在坡下，一匹四蹄朝天在地上打滚，马夫弯着腰看它，并不去拉。曹植立在坡上，绛色披风垂到脚面，身后九名随从列成一排，有人举着云头形的幢幡，有人捧一只朱漆匣子。日头偏西，赋里说这一程“日既西倾，车殆马烦”。',
    detail:'凑近看，最显眼的是那匹翻倒在地的马：四蹄朝天，肚皮鼓着，鬃毛散在土上，一副卸了鞍就打滚的懈怠样子。它的皮毛不用一根根线去描，而是一层层明暗晕出来的，鼓起的腹部有高光，凹下去的地方压着阴影，四蹄屈伸也合着筋骨的走向——丁观鹏曾随郎世宁学画，清宫摹本把西洋的明暗法用在了这匹马上。旁边一匹安安静静立着，正好衬出这一匹的闹。'},
   {no:'贰',title:'惊鸿初现',c:76.5,spot:[75.6,58],
@@ -380,15 +397,15 @@ const scenes=[
    spots:[[53.9,22,'云中神祇','一位神祇半身隐在左上云气中，俯身向榻前望下来。'],[56.9,62,'曹植盘坐回纹榻','蓝冠长须，身后四名侍从环立，榻身画着回纹。'],[56.6,45,'金色羽扇','两柄羽扇比人头还大，羽毛一根根朝上排开，红漆扇柄上系着长缨。']],
    text:'洛神朝岸边走来。曹植盘坐在一张回纹榻上，蓝冠长须，身后四名侍从，两人高擎金色羽扇，一左一右张开。云里还有一位神祇，半身隐在云气中，俯身下望。赋里的对答落在这里：没有良媒，只好托微波传话；话到深处，她收住笑意，端然正色，把礼防重新立了起来。',
    detail:'两柄金色羽扇比人头大出许多，羽毛一根根朝上排开，扇柄朱红，系着长缨，把曹植衬在树荫的暗处，也给这场相见添了仪仗的郑重。洛神仍举着那把青绿团扇，人已行至榻前，脚下是虚的，始终没有踏上岸来。'},
-  {no:'伍',title:'冯夷击鼓',c:46.5,spot:[49.0,40],
+  {no:'伍',title:'冯夷击鼓',c:48.9,spot:[49.0,40],
    spots:[[44.6,42,'垂柳坡岸','曹植与随从隔在柳荫那一侧，侍从捧着朱红匣子。'],[48.7,46,'冯夷举槌','鼓夫双手举起细长的鼓槌，衣袖甩开，正要落下去。'],[49.6,20,'鼓上红缨','大鼓透雕木架顶端系着红缨，鼓面以石青起边。']],
    text:'鼓声起了。一面比人还高的红漆大鼓立在岸头，鼓夫举起双槌，一位神女在鼓边回身起舞，衣袖甩成半圆。风停了，水波一层层被抚平，鼓点催着启程。鼓的那一边，曹植立在一株垂柳下，绛色披风，身后侍从举着云头形的白幢幡，另有人捧一只朱红匣子，隔水望着对岸的洛神。',
    detail:'凑近看，这面鼓做得讲究：鼓面蒙着白蒲，边缘以石青起边，鼓身朱红，架在透雕的木座上；鼓顶还撑着一顶华盖，盖沿垂下红缨。鼓夫头戴蓝冠，肩披豹皮，双手各举一根细长的槌，一上一下，正要落下去。赋里写“冯夷击鼓”，冯夷是黄河的水神——画里把他画成了这副用力挥臂的模样，鼓点一起，众灵就要动身了。'},
-  {no:'陆',title:'六龙云车',c:33.5,spot:[31.8,48],
+  {no:'陆',title:'六龙云车',c:31.6,spot:[31.8,48],
    spots:[[33.4,17,'玉鸾','长杆顶端两只金黄饰物即玉鸾，是“鸣玉鸾以偕逝”的铃饰。'],[34.0,62,'鲸鲵夹毂','鲸鲵在船腹边翻涌，水波一层压着一层，几乎漫到车辕。']],
    text:'云车起驾。洛神坐在华盖之下，仍旧握着那把青绿团扇，身子朝前，脸回到岸上。车前六条龙并排曳车，龙身短壮，腿有蹄，不像后世的蟒蛇长身；浪里有鱼跃起，长杆上挑着玉鸾，船腹边有鲸鲵翻涌，水波一层压着一层，几乎漫到车辕。',
    detail:'六条龙鳞色各异，须鬣飘向身后，肩侧还生着一条飘带似的翼，拉车的绳子在浪尖上绷成直线。长杆顶端那两只金黄的饰物即玉鸾（鸾鸟形），是“鸣玉鸾以偕逝”的铃饰；鲸鲵本指鲸鱼，古人把它画成兽头张口、青鳞四鳍的异兽，夹在云车两侧护航，是“鲸鲵踊而夹毂”的样子。车旁两条鱼形神兽形态相同，赋里另提到“腾文鱼以警乘”，但这一摹本里哪一条是文鱼并无馆方释文为据。'},
-  {no:'柒',title:'楼船夜烛',c:24.5,spot:[24.0,45],
+  {no:'柒',title:'楼船夜烛',c:22.4,spot:[24.0,45],
    spots:[[22.9,65,'船尾船工','船尾一名船工撑篙，篙尖点进水里，水面才起一圈纹。'],[23.3,40,'楼船中的曹植','曹植换上红袍，坐在船舱里，身后两名侍从相随。'],[27.1,55,'青绿山石','船行到青绿山石夹岸处，山色比人还浓。']],
    text:'洛神乘车远去，曹植却还在水上追寻。他换上红袍，乘一只楼船逆流而上，船头船尾各一名船工，篙尖点进水里；船终于没有追上。夜里，他又在柳下盘膝独坐，榻前立着双层烛台，两支烛并烧，侍者立在身旁，枝间垂着一缕飘带。赋里写“浮长川而忘返”，又写“夜耿耿而不寐，沾繁霜而至曙”。',
    detail:'凑近看，这只楼船画得极细：船身两层，朱红的栏杆一格格排开，舱顶用席编成，垂着帷幔；船舱里坐着三两人，中间一位着红袍，两侧侍女相随，衣色一青一白。船行在青绿山石夹岸的江面上，水纹顺着船身往后划开。赋里写“御轻舟而上溯，浮长川而忘返”——船造得这样精，人也坐在了船上，却终究没有追上她。'},
@@ -412,7 +429,7 @@ const Sound=(()=>{
      水声整体压小：坡地/草地无水（壹捌），有船桨的柒几乎不留流水。
      talk=人群交谈(叁)、cloth=衣袂飘动(陆)、drum=氛围鼓(伍)、grass=风吹草地(壹)，都是"小小声"铺底，随幕淡入淡出。 */
   const AMBIENT=[
-    {water:0,   wind:0,   insect:.10, talk:0,   cloth:0,   drum:0,   grass:.9, grass2:.7},  // 壹 洛川驻马：草地无水，风拂草地；单轨已到顶(.9)，叠加第二轨再放大
+    {water:0,   wind:0,   insect:.10, talk:0,   cloth:0,   drum:0,   grass:.55, grass2:0},  // 壹 洛川驻马：草地无水，风拂草地；素材已重制提响，单轨即可
     {water:.16, wind:.10, insect:.12, talk:0,   cloth:0,   drum:0   },  // 贰 惊鸿初现：洛水初现，莲花浮波
     {water:.12, wind:.11, insect:.12, talk:.13, cloth:0,   drum:0   },  // 叁 采芝桂旗：神女嬉戏，人声略大、水声更小
     {water:.10, wind:.09, insect:.10, talk:0,   cloth:0,   drum:0   },  // 肆 众灵来集：岸边微波传话
@@ -467,6 +484,7 @@ const Sound=(()=>{
          音量用可取消的 rAF 渐变，静音/回封面时归零并暂停。 ---- */
   function makeLoop(file,defer){
     const a=new Audio(file);a.loop=true;a.preload='auto';a.volume=0;
+    a.load();   // 立即开始下载，不点播放就已进缓存；点「开启音效」时能秒出声
     if(!defer)a.play().catch(()=>{});   // 用户已点击「开启音效」，此刻可合法播放
     return a;
   }
@@ -875,10 +893,10 @@ window.addEventListener('pointerup',endDrag);
 window.addEventListener('pointercancel',endDrag);
 
 /* ---------- 预览卷：默认停在卷首（右端），按住左右拖动看全卷；拖动过则不触发“入卷” ---------- */
-const ovStage=$('ovStage'),ovStrip=$('ovStrip');
+const ovStage=$('ovStage'),ovStrip=$('ovStrip'),ovHi=$('ovHi');
 let ovX=0,ovDrag=null,ovDragged=false;
 function ovMin(){return Math.min(0,ovStage.clientWidth-ovStrip.offsetWidth)}
-function ovPlace(x){ovX=Math.max(ovMin(),Math.min(0,x));ovStrip.style.transform='translate3d('+ovX.toFixed(1)+'px,0,0)'}
+function ovPlace(x){ovX=Math.max(ovMin(),Math.min(0,x));const t='translate3d('+ovX.toFixed(1)+'px,0,0)';ovStrip.style.transform=t;if(ovHi)ovHi.style.transform=t}
 /* 预览页初始把卷上 c% 对准视窗中心：默认停在卷首马打滚场景（c≈87.1），而非卷的最右端 */
 function ovCenterC(c){return ovStage.clientWidth/2-(c/100)*ovStrip.offsetWidth}
 function ovReset(){ovPlace(ovCenterC(87.1))}
@@ -1140,22 +1158,24 @@ function boot(){paintScene(idx);align();resizeFlow();buildFlow()}
 if(scrollImg.complete&&scrollImg.naturalWidth)boot();
 else scrollImg.addEventListener('load',boot);
 
-/* 渐进加载：先用 62KB 低清图让画卷瞬间可见，6.2MB 高清长卷在后台预载，
-   就绪后无缝替换 src 并重排定位。两图宽高比严格一致(26000:1216)，offsetWidth 不变，画面不跳。 */
-(function upgradeToHiRes(){
-  const hi=new Image();
-  hi.onload=()=>{
-    const keepScrollX=curX,keepOvX=ovX;
-    scrollImg.src=scrollImg.dataset.hi;
-    ovStrip.src=ovStrip.dataset.hi;
-    const finish=()=>{
-      curX=keepScrollX;applyX();layoutSpots();
-      ovX=keepOvX;ovPlace(ovX);
-    };
-    if(scrollImg.complete&&scrollImg.naturalWidth)finish();
-    else scrollImg.addEventListener('load',finish,{once:true});
-  };
-  hi.src=scrollImg.dataset.hi;
+/* 渐进加载：62KB 低清整图先让画卷瞬间可见；14 块高清切片从右到左逐块加载，
+   每块就绪就覆盖对应区域（用户从右往左看，看到哪块那块已是高清）。切片与低清底图同位置同视差，
+   宽高比严格一致，坐标基准 imgW() 不变，画面不跳。预览条用低清整图即可（尺寸小，无需高清）。 */
+(function loadHiResTiles(){
+  const N=14, layer=$('hiLayer'), ov=$('ovHi');
+  if(!layer)return;
+  // 从右到左：tile_13 最右（卷首/第一幕）→ tile_00 最左（卷末）
+  // 同一批 Image 同时插入故事层与预览层：浏览器只下载一次，两处共享缓存。
+  // 先挂 onload 再设 src，避免图片已缓存时漏掉 loaded 标记。
+  for(let i=N-1;i>=0;i--){
+    const src='tiles/tile_'+String(i).padStart(2,'0')+'.jpg';
+    const make=()=>{const im=new Image();im.className='hi-tile';im.style.left=(i/N*100)+'%';im.style.width=(100/N)+'%';im.decoding='async';return im};
+    const a=make(), b=ov?make():null;
+    const mark=()=>{a.classList.add('loaded');if(b)b.classList.add('loaded')};
+    a.onload=mark;a.onerror=()=>{};
+    a.src=src;layer.appendChild(a);
+    if(b){b.src=src;ov.appendChild(b)}
+  }
 })();
 
 /* 音频预热：页面一打开就在后台下载全部音效，用户点「开启音效」时声音立即出现 */
