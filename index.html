@@ -24,6 +24,24 @@
 html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--silk);font-family:var(--shou)}
 #app{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--ink)}
 
+/* ---------- 启动引导屏：高清图+音效全部就绪后才淡出 ---------- */
+#preloader{position:absolute;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+  background:#0b0806;transition:opacity .9s ease,visibility .9s}
+#preloader.gone{opacity:0;visibility:hidden;pointer-events:none}
+.pre-bg{position:absolute;inset:0;background:url(loading_bg.jpg) 50% 46%/cover no-repeat;
+  filter:saturate(.92) brightness(.6);transform:scale(1.04)}
+.pre-veil{position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,rgba(11,8,6,.35),rgba(11,8,6,.94) 82%)}
+.pre-box{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;
+  padding:0 1.5rem;transform:translateY(-2%)}
+.pre-kicker{font-size:.82rem;letter-spacing:.42em;color:var(--gold);margin-bottom:1.3rem;opacity:.9}
+.pre-title{font-family:var(--title-font);font-size:clamp(2.8rem,7vw,5.2rem);letter-spacing:.3em;
+  color:var(--silk);text-indent:.3em;line-height:1.1;text-shadow:0 2px 30px rgba(0,0,0,.7)}
+.pre-sub{font-size:.95rem;letter-spacing:.28em;color:var(--silk2);margin-top:1.6rem;opacity:.85}
+.pre-bar{position:relative;width:min(280px,60vw);height:2px;margin-top:2rem;background:rgba(201,169,97,.2);overflow:hidden}
+.pre-bar i{position:absolute;left:0;top:0;bottom:0;width:0%;background:linear-gradient(90deg,var(--gold),#f0d99a);
+  box-shadow:0 0 10px rgba(201,169,97,.6);transition:width .3s ease}
+.pre-status{font-size:.78rem;letter-spacing:.2em;color:var(--silk2);margin-top:1rem;opacity:.7}
+
 canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:40;opacity:.9}
 /* 物件光泽流动层：全透明底，只沿物件叠加极淡流光细带；底图像素不动，背景不动 */
 canvas#flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:39;
@@ -37,7 +55,8 @@ canvas#flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .g-top.on{opacity:1;visibility:visible}
 .g-top>*{pointer-events:auto}
 .src{font-size:.8rem;color:var(--silk2);letter-spacing:.12em}
-.tools{display:flex;gap:.5rem;align-items:center}
+.tools{display:flex;gap:.5rem;align-items:center;margin-left:auto}
+.tools-right{display:flex;gap:.5rem;align-items:center;margin-left:auto}
 .tbtn{cursor:pointer;font-family:var(--shou);font-size:.86rem;letter-spacing:.1em;color:var(--silk2);
   background:rgba(20,16,11,.6);border:1px solid rgba(201,169,97,.35);padding:.4rem .9rem;transition:.25s}
 .tbtn:hover{color:var(--silk);border-color:var(--gold)}
@@ -46,7 +65,7 @@ canvas#flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 
 /* ---------- cover ---------- */
 #cover{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
-  background:#0b0806;overflow:hidden;transition:opacity .9s,visibility .9s;
+  background:#0b0806;overflow:hidden;transition:opacity .45s,visibility .45s;
   --mx:63%;--my:48%;--mr:clamp(150px,23vmin,250px)}
 #cover.gone{opacity:0;visibility:hidden;pointer-events:none}
 /* 首页底图：洛神赋的一个场景，覆半透黑幕；鼠标移动处，手电筒光圈照亮画面 */
@@ -88,12 +107,13 @@ canvas#flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
   border:1px solid rgba(214,181,109,.55);border-radius:999px;padding:.5rem 1.6rem;
   box-shadow:0 0 14px rgba(201,169,97,.12);transition:.35s}
 .sound-gate:hover{color:#f3e3bb;border-color:#e3c98f}
-.sound-gate.on{opacity:.55;pointer-events:none}
+/* on = 声音开启状态：高亮但始终可点击（点击即关闭），不再禁用 */
+.sound-gate.on{color:#f3e3bb;border-color:#e3c98f;background:linear-gradient(180deg,rgba(58,45,26,.96),rgba(30,23,15,.96));box-shadow:0 0 18px rgba(201,169,97,.22)}
 #soundBtn.on{background:var(--gold);color:#1a1209;border-color:var(--gold)}
 
 /* ---------- overview 大图 ---------- */
 #overview{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 50% 45%,#1d1710,#0b0806 78%);opacity:0;visibility:hidden;transition:opacity .8s,transform .9s;cursor:pointer}
+  background:radial-gradient(circle at 50% 45%,#1d1710,#0b0806 78%);opacity:0;visibility:hidden;transition:opacity .45s,transform .5s;cursor:pointer}
 #overview.on{opacity:1;visibility:visible}
 #overview.zoom{transform:scale(1.08);opacity:0}
 .ov-kicker{font-size:.9rem;letter-spacing:.4em;color:var(--gold);margin-bottom:1.2rem;font-family:var(--title-font)}
@@ -150,12 +170,15 @@ canvas#flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 @keyframes drift{from{transform:translate(calc(var(--px)*1.6),0)}to{transform:translate(calc(160vw + var(--px)*1.6),0)}}
 .lanterns{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1s}
 .lantern{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffcf7a;
-  box-shadow:0 0 10px 3px rgba(255,180,80,.75),0 0 26px 9px rgba(255,150,50,.35);animation:flick 3.4s ease-in-out infinite}
-@keyframes flick{0%,100%{opacity:.85;transform:scale(1)}45%{opacity:1;transform:scale(1.18)}70%{opacity:.6;transform:scale(.92)}}
+  box-shadow:0 0 10px 3px rgba(255,180,80,.75),0 0 26px 9px rgba(255,150,50,.35);
+  --dx:18px;--dy:-24px;--dur:9s;--del:0s;--fdel:0s;
+  animation:firefly var(--dur) ease-in-out var(--del) infinite,flick 3.4s ease-in-out var(--fdel) infinite;
+  will-change:transform,opacity}
+@keyframes firefly{0%,100%{transform:translate(0,0) scale(.95)}50%{transform:translate(var(--dx),var(--dy)) scale(1.12)}}
+@keyframes flick{0%,100%{opacity:.6}45%{opacity:1}70%{opacity:.42}}
 body[data-mode="night"] .lanterns{opacity:.9}
 body[data-mode="day"] .cloud{opacity:.12}
 body[data-mode="night"] .cloud{opacity:.5}
-body[data-mode="dusk"] .cloud{opacity:.32}
 
 .hot-layer{position:absolute;inset:0;z-index:20;pointer-events:none;opacity:1;transition:opacity .35s}
 .hotspot{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;cursor:pointer;
@@ -241,6 +264,7 @@ body[data-mode="dusk"] .cloud{opacity:.32}
   .g-top{padding:.5rem .6rem}
   .src{display:none}
   .tools{gap:.22rem}
+  .tools-right{gap:.22rem}
   .tbtn{min-height:36px;display:inline-flex;align-items:center;padding:.34rem .5rem;font-size:.8rem;letter-spacing:.04em}
   .tool-sep{display:none}
 
@@ -293,17 +317,30 @@ body[data-mode="dusk"] .cloud{opacity:.32}
 </head>
 <body data-mode="day">
 <div id="app">
+  <!-- 启动引导屏：占位图 + 进度，等高清切片与音效全部就绪后才淡出，避免先看到糊图/无声 -->
+  <div id="preloader">
+    <div class="pre-bg"></div>
+    <div class="pre-veil"></div>
+    <div class="pre-box">
+      <div class="pre-kicker">丁观鹏 摹顾恺之洛神图卷</div>
+      <div class="pre-title">洛神赋图</div>
+      <div class="pre-sub">正在展开画卷，请稍候…</div>
+      <div class="pre-bar"><i id="preBar"></i></div>
+      <div class="pre-status" id="preStatus">加载中 0%</div>
+    </div>
+  </div>
+
   <canvas id="fx"></canvas>
 
   <div class="g-top" id="gTop">
     <div class="src">丁观鹏 摹顾恺之洛神图卷 · 清乾隆十九年 · 台北故宫博物院藏</div>
     <div class="tools">
       <button class="tbtn act" data-mode="day">白天</button>
-      <button class="tbtn" data-mode="dusk">黄昏</button>
       <button class="tbtn" data-mode="night">夜晚</button>
-      <span class="tool-sep"></span>
-      <button class="tbtn" id="soundBtn" title="开启或关闭声音">声音：关</button>
-      <button class="tbtn" id="homeBtn">重看</button>
+      <div class="tools-right">
+        <button class="tbtn on" id="soundBtn" title="开启或关闭声音">声音：开</button>
+        <button class="tbtn" id="homeBtn">重看</button>
+      </div>
     </div>
   </div>
 
@@ -323,7 +360,7 @@ body[data-mode="dusk"] .cloud{opacity:.32}
         </div>
       </div>
       <div class="enter" id="enterBtn">入 卷</div>
-      <button class="sound-gate" id="soundGate">♪ 开启音效</button>
+      <button class="sound-gate on" id="soundGate">♪ 关闭音效</button>
     </div>
   </section>
 
@@ -421,6 +458,9 @@ const scenes=[
    浏览器禁止自动播放有声媒体，必须用户点击「开启音效」后才播放。 */
 const Sound=(()=>{
   let ac=null,master=null,started=false,muted=false;
+  // wanted = 用户是否想要声音（意图状态），默认 true。与 started 解耦：
+  // 浏览器禁止零交互自动播，封面阶段 started=false 但 wanted=true，按钮应显示「关闭音效」。
+  let wanted=true;
   let loops=null,active=[],ambRaf=null;
   let noiseBuf=null,ambScene=0;
 
@@ -590,10 +630,26 @@ const Sound=(()=>{
     setAmbientLevel();
     Sound.syncUI();
   }
+  /* 统一开关：翻转用户意图 wanted，并让实际声音跟随。
+     封面阶段尚未 started（浏览器限制），此时关闭只记意图、不启动音频；
+     入卷后 wanted=true 会由 enterBtn 调 start() 真正起播。 */
+  function toggle(){
+    wanted=!wanted;
+    if(!wanted){
+      // 想关闭：已启动则静音，未启动只记意图
+      if(started&&!muted)toggleMute();
+    }else{
+      // 想开启：未启动则启动，已静音则恢复
+      if(!started)start();
+      else if(muted)toggleMute();
+    }
+    Sound.syncUI();
+  }
   function syncUI(){
     const g=$('soundGate'),b=$('soundBtn');
-    if(g){g.classList.toggle('on',started&&!muted);g.textContent=started?(muted?'♪ 已静音':'♪ 音效已开启'):'♪ 开启音效'}
-    if(b){b.textContent=muted?'声音：关':(started?'声音：开':'声音：关');b.classList.toggle('on',started&&!muted)}
+    // 文案以 wanted（用户意图）为准：默认想要声音 → 按钮显示「关闭音效」
+    if(g){g.classList.toggle('on',wanted);g.textContent=wanted?'♪ 关闭音效':'♪ 开启音效'}
+    if(b){b.textContent=wanted?'声音：开':'声音：关';b.classList.toggle('on',wanted)}
   }
 
   /* ---- 纸张类音效：翻阅书卷 / 触碰纸张（全部程序合成，无外部文件） ---- */
@@ -686,12 +742,19 @@ const Sound=(()=>{
     setAmbientLevel();  // 夜虫随夜间音量淡入淡出，无需额外tick
     if(mode==='night'&&started&&!muted)tone(660,.6,.03,'sine',520);
   }
-  return {start,toggleMute,syncUI,sceneSfx,sfx,onModeChange,setAmbientLevel,preload,
-          get started(){return started},get muted(){return muted}};
+  // 初始按钮文案：默认想要声音 → 显示「关闭音效」。
+  // 此处 $ 尚未定义（在 Sound 之后声明），直接用 document.getElementById 避免 TDZ。
+  (function initGateUI(){
+    const g=document.getElementById('soundGate'),b=document.getElementById('soundBtn');
+    if(g){g.classList.add('on');g.textContent='♪ 关闭音效'}
+    if(b){b.textContent='声音：开';b.classList.add('on')}
+  })();
+  return {start,toggleMute,toggle,syncUI,sceneSfx,sfx,onModeChange,setAmbientLevel,preload,
+          get started(){return started},get muted(){return muted},get wanted(){return wanted}};
 })();
 
-const filterByMode={day:'none',dusk:'sepia(.22) saturate(1.12) brightness(.94) contrast(1.03)',night:'brightness(.52) saturate(.72) hue-rotate(12deg) contrast(1.08)'};
-const tintByMode={day:'transparent',dusk:'linear-gradient(180deg,rgba(255,168,86,.28),rgba(120,52,20,.30))',night:'linear-gradient(180deg,rgba(24,42,78,.42),rgba(8,12,28,.55))'};
+const filterByMode={day:'none',night:'brightness(.52) saturate(.72) hue-rotate(12deg) contrast(1.08)'};
+const tintByMode={day:'transparent',night:'linear-gradient(180deg,rgba(24,42,78,.42),rgba(8,12,28,.55))'};
 
 const $=id=>document.getElementById(id);
 const cover=$('cover'),overview=$('overview'),story=$('story'),closeup=$('closeup'),gTop=$('gTop'),sBottom=$('sBottom'),
@@ -706,7 +769,16 @@ scenes.forEach((s,i)=>{
   chapters.appendChild(c);
 });
 const lampPos=[[18,22],[42,30],[66,26],[84,44],[30,58],[58,68]];
-lampPos.forEach(p=>{const d=document.createElement('div');d.className='lantern';d.style.left=p[0]+'%';d.style.top=p[1]+'%';d.style.animationDelay=(Math.random()*3)+'s';lanterns.appendChild(d)});
+lampPos.forEach(p=>{
+  const d=document.createElement('div');d.className='lantern';
+  d.style.left=p[0]+'%';d.style.top=p[1]+'%';
+  d.style.setProperty('--dx',((Math.random()-.5)*54).toFixed(0)+'px');
+  d.style.setProperty('--dy',(-(16+Math.random()*34)).toFixed(0)+'px');
+  d.style.setProperty('--dur',(6+Math.random()*6).toFixed(1)+'s');
+  d.style.setProperty('--del',(-Math.random()*10).toFixed(1)+'s');
+  d.style.setProperty('--fdel',(-Math.random()*3.4).toFixed(1)+'s');
+  lanterns.appendChild(d);
+});
 
 function setMode(m){
   mode=m;document.body.dataset.mode=m;
@@ -918,15 +990,21 @@ ovStage.addEventListener('pointercancel',ovEnd);
 ovStrip.addEventListener('load',()=>{if(phase==='cover'||phase==='overview')ovReset()});
 window.addEventListener('resize',()=>{if(phase==='overview'||(phase==='cover'&&overview.classList.contains('on')))ovPlace(Math.min(0,ovX))});
 
-$('soundGate').onclick=e=>{e.stopPropagation();Sound.start()};
-$('soundBtn').onclick=e=>{e.stopPropagation();if(!Sound.started)Sound.start();else Sound.toggleMute()};
-$('enterBtn').onclick=()=>{cover.classList.add('gone');gTop.classList.add('on');setTimeout(()=>{overview.classList.add('on');ovReset();requestAnimationFrame(ovReset)},420)};
+/* 音效默认开启：首页按钮初始显示「关闭音效」；第一次「入卷」点击（合法用户手势）才真正起播。
+   首页与顶部按钮都调 Sound.toggle()，按用户意图 wanted 统一开关。 */
+$('soundGate').onclick=e=>{e.stopPropagation();Sound.toggle()};
+$('soundBtn').onclick=e=>{e.stopPropagation();Sound.toggle()};
+$('enterBtn').onclick=()=>{
+  if(Sound.wanted&&!Sound.started)Sound.start();   // 默认有声：入卷即启动；用户若已关闭则不启动
+  cover.classList.add('gone');gTop.classList.add('on');
+  setTimeout(()=>{overview.classList.add('on');ovReset();requestAnimationFrame(ovReset)},300)
+};
 overview.onclick=()=>{
   if(phase!=='cover'&&phase!=='overview')return;
   if(ovDragged){ovDragged=false;return}      // 刚才是拖动预览，不是点击入卷
   overview.classList.add('zoom');phase='story';
   Sound.sfx('scroll');
-  setTimeout(()=>{reveal(0);overview.classList.remove('zoom','on')},680)
+  setTimeout(()=>{reveal(0);overview.classList.remove('zoom','on')},480)
 };
 bright.onclick=e=>{e.stopPropagation();toCloseup()};
 closeup.onclick=e=>{if(e.target.closest('.ci-panel'))return;advance()};
@@ -983,7 +1061,8 @@ function drawFlowFrame(sec){
   if(!flowReady)return;
   const W=reel.clientWidth,H=reel.clientHeight;
   fctx.clearRect(0,0,W,H);
-  if(!story.classList.contains('on')||story.classList.contains('ci-mode')||story.classList.contains('switching'))return;
+  /* 夜晚不画物件微光带：夜里与暗底叠加像一道风掠过，观感突兀 */
+  if(mode==='night'||!story.classList.contains('on')||story.classList.contains('ci-mode')||story.classList.contains('switching'))return;
   const pal=fxPal();
   const tone={silk:pal.silk,warm:mode==='night'?'190,214,255':'255,224,168',green:mode==='night'?'170,205,225':'214,236,196'};
   fctx.globalCompositeOperation='screen';
@@ -1033,7 +1112,6 @@ let motes=[],ribbons=[],mouse={x:-999,y:-999};
 /* 昼夜配色：粒子、微光、水波都随时段换色，避免夜里还是一片暖金 */
 const FX={
   day:{mote:'255,224,158',glow:'255,214,140',water:'236,226,205',silk:'255,238,196'},
-  dusk:{mote:'255,196,130',glow:'255,168,96',water:'240,206,168',silk:'255,206,150'},
   night:{mote:'186,208,244',glow:'150,184,240',water:'160,186,224',silk:'190,214,255'}
 };
 function fxPal(){return FX[mode]||FX.day}
@@ -1113,7 +1191,7 @@ function loop(){
   /* 2. 水波：多层不同频率与速度，夜里转冷色，仅在故事讲解时显现 */
   if(story.classList.contains('on')&&!story.classList.contains('ci-mode')){
     ctx.globalCompositeOperation='lighter';
-    const waveCol=mode==='night'?'150,185,235':mode==='dusk'?'255,180,120':'236,226,205';
+    const waveCol=mode==='night'?'150,185,235':'236,226,205';
     for(let k=0;k<4;k++){
       const yBase=H-96+k*24, amp=6+k*1.6, sp=.7+k*.16;
       ctx.strokeStyle='rgba('+waveCol+','+(.055-k*.008).toFixed(3)+')';
@@ -1158,28 +1236,69 @@ function boot(){paintScene(idx);align();resizeFlow();buildFlow()}
 if(scrollImg.complete&&scrollImg.naturalWidth)boot();
 else scrollImg.addEventListener('load',boot);
 
-/* 渐进加载：62KB 低清整图先让画卷瞬间可见；14 块高清切片从右到左逐块加载，
-   每块就绪就覆盖对应区域（用户从右往左看，看到哪块那块已是高清）。切片与低清底图同位置同视差，
-   宽高比严格一致，坐标基准 imgW() 不变，画面不跳。预览条用低清整图即可（尺寸小，无需高清）。 */
-(function loadHiResTiles(){
-  const N=14, layer=$('hiLayer'), ov=$('ovHi');
-  if(!layer)return;
-  // 从右到左：tile_13 最右（卷首/第一幕）→ tile_00 最左（卷末）
-  // 同一批 Image 同时插入故事层与预览层：浏览器只下载一次，两处共享缓存。
-  // 先挂 onload 再设 src，避免图片已缓存时漏掉 loaded 标记。
+/* ---------- 启动就绪闸门 ----------
+   14 块高清切片 + 中清底图 + 封面图 + 全部 11 个音效，一律加载完成后才淡出引导屏，
+   保证用户第一眼看到的就是清晰画面、点「开启音效」时声音已就位。带进度条 + 超时兜底。 */
+(function bootGate(){
+  const pre=$('preloader'), bar=$('preBar'), status=$('preStatus');
+  // 调试模式 ?qa= 直接跳过引导屏
+  if(new URLSearchParams(location.search).get('qa')){
+    if(pre)pre.style.display='none';Sound.preload();return;
+  }
+  const N=14;
+  const SFX=['sfx/01_water.mp3','sfx/04_wind.mp3','sfx/06_insect.mp3','sfx/09_bell.mp3',
+    'sfx/13_oar.mp3','sfx/14_horse.mp3','sfx/15_talk.mp3','sfx/16_drum.mp3',
+    'sfx/17_cloth.mp3','sfx/18_hoof.mp3','sfx/19_grass.mp3'];
+  const total=N+2+SFX.length;   // 14 切片 + 中清底图 + 封面图 + 11 音效
+  let done=0, finished=false;
+
+  // 音效预热立刻开始：与下面的检测并行下载，同 URL 命中缓存不重复下载
+  Sound.preload();
+
+  function step(){
+    done++;
+    const pct=Math.min(100,Math.round(done/total*100));
+    if(bar)bar.style.width=pct+'%';
+    if(status)status.textContent='加载中 '+pct+'%';
+    if(done>=total)finish();
+  }
+  function finish(){
+    if(finished)return;finished=true;
+    clearTimeout(guard);
+    if(bar)bar.style.width='100%';
+    if(status)status.textContent='加载完成 · 正在展开画卷';
+    setTimeout(()=>{if(pre)pre.classList.add('gone')},380);
+  }
+  // 兜底：网络异常时最多等 18 秒也要放行，绝不永久卡在引导屏
+  const guard=setTimeout(finish,18000);
+
+  // 图片：14 块高清切片，同一批 Image 同时插入故事层与预览层（只下载一次，两处共享缓存）
+  const layer=$('hiLayer'), ov=$('ovHi');
   for(let i=N-1;i>=0;i--){
     const src='tiles/tile_'+String(i).padStart(2,'0')+'.jpg';
     const make=()=>{const im=new Image();im.className='hi-tile';im.style.left=(i/N*100)+'%';im.style.width=(100/N)+'%';im.decoding='async';return im};
     const a=make(), b=ov?make():null;
-    const mark=()=>{a.classList.add('loaded');if(b)b.classList.add('loaded')};
-    a.onload=mark;a.onerror=()=>{};
-    a.src=src;layer.appendChild(a);
+    let settled=false;
+    const tick=()=>{if(settled)return;settled=true;a.classList.add('loaded');if(b)b.classList.add('loaded');step()};
+    a.onload=tick;a.onerror=tick;
+    a.src=src;if(layer)layer.appendChild(a);
     if(b){b.src=src;ov.appendChild(b)}
   }
+  // 中清底图与封面图（CSS 背景）也纳入就绪检测
+  [['scroll_mid.jpg'],['focus5.jpg']].forEach(p=>{const im=new Image();im.onload=im.onerror=step;im.src=p[0]});
+  // 音效：事件 + readyState 轮询双保险，事件不触发时也能判定就绪（幂等）
+  SFX.forEach(f=>{
+    const a=new Audio();a.preload='auto';let settled=false;
+    const tick=()=>{if(settled)return;settled=true;clearInterval(poll);step()};
+    a.addEventListener('loadeddata',tick,{once:true});
+    a.addEventListener('canplaythrough',tick,{once:true});
+    a.addEventListener('error',tick,{once:true});
+    a.src=f;a.load();
+    // 部分浏览器/协议下 loadeddata 不触发，用 readyState>=2 轮询兜底
+    const poll=setInterval(()=>{if(a.readyState>=2||a.error)tick()},150);
+    setTimeout(tick,12000);   // 单文件兜底，绝不因一个音效卡住整体
+  });
 })();
-
-/* 音频预热：页面一打开就在后台下载全部音效，用户点「开启音效」时声音立即出现 */
-Sound.preload();
 
 /* 调试用：?qa=3 直接呈现第 3 幕，?qa=3c 直接进入细看（便于逐幕截图核对） */
 const qa=new URLSearchParams(location.search).get('qa');
